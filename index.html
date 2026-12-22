@@ -1,0 +1,488 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Moltbound â€” Face ID Approval &amp; Signed Proof for AI Agents and n8n Workflows</title>
+  <meta name="description" content="Pause any risky AI agent, n8n, Make, or MCP action for a 2-second passkey approval from your client or manager, and get a tamper-evident Ed25519 signed receipt." />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #1a2030;
+      --border: #263046;
+      --text: #edf2ff;
+      --muted: #9aa7c2;
+      --accent: #4f8cff;
+      --accent-hover: #3b7bff;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      position: sticky;
+      top: 0;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(79, 140, 255, 0.14);
+      color: #9bc0ff;
+      border: 1px solid rgba(79, 140, 255, 0.35);
+    }
+    .nav-links { display: flex; gap: 20px; align-items: center; font-size: 0.92rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); text-decoration: none; }
+    .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--surface-2); text-decoration: none; }
+    .btn-approve { background: var(--green); color: #052e16; }
+    .btn-approve:hover { filter: brightness(1.06); }
+    .btn-decline { background: transparent; color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+    .btn-decline:hover { background: rgba(239,68,68,0.12); }
+
+    .hero {
+      padding: 68px 0 48px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; padding: 44px 0 32px; }
+    }
+    h1 {
+      font-size: clamp(2rem, 4.2vw, 3.05rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 14px 0 18px;
+    }
+    .lead { font-size: 1.08rem; color: var(--muted); margin: 0 0 26px; max-width: 560px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .micro { font-size: 0.84rem; color: var(--muted); margin-top: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .demo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .pill-wait { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .pill-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .pill-no { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .kv {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 8px 12px;
+      font-size: 0.9rem;
+      margin: 14px 0 18px;
+    }
+    .kv dt { color: var(--muted); }
+    .kv dd { margin: 0; font-weight: 500; word-break: break-word; }
+    .demo-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .receipt-box {
+      margin-top: 16px;
+      background: #090b10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: #c7d6f5;
+      overflow-x: auto;
+      display: none;
+    }
+    .receipt-box.show { display: block; }
+    .verify-bar {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+    }
+
+    section { padding: 52px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.7rem; letter-spacing: -0.02em; margin: 0 0 12px; }
+    .sub { color: var(--muted); margin: 0 0 28px; max-width: 680px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 820px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+    pre {
+      margin: 12px 0 0;
+      background: #090b10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #dbe7ff;
+    }
+
+    .price { font-size: 2rem; font-weight: 700; margin: 10px 0 6px; letter-spacing: -0.02em; }
+    .price span { font-size: 0.92rem; font-weight: 400; color: var(--muted); }
+    .ul { list-style: none; padding: 0; margin: 16px 0 22px; }
+    .ul li { padding: 5px 0; font-size: 0.92rem; color: #d4def5; }
+    .ul li::before { content: "âœ“ "; color: var(--green); font-weight: 700; }
+    .featured { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(79,140,255,0.35); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .foot-row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        Moltbound <span class="badge">Early Access Â· Founding Agencies</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#why">Why</a>
+        <a href="#integrate">n8n &amp; MCP</a>
+        <a href="#pricing">Pricing</a>
+        <a class="btn btn-primary" href="#founding" style="padding:8px 14px;font-size:0.86rem;">Claim $29/mo Spot</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" style="border-top:none;">
+      <div>
+        <span class="badge">For AI Automation Agencies, n8n/Make Builders &amp; MCP Teams</span>
+        <h1>Face ID approval &amp; signed proof for every risky AI agent action.</h1>
+        <p class="lead">
+          Clients love AI workflows â€” until the agent issues a wrong Stripe refund, pays an invoice, or emails 2,000 leads.
+          Moltbound pauses any n8n, Make, or MCP action, sends your client a branded Face ID approval link, and returns a tamper-evident <strong>Ed25519 signed receipt</strong>.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#founding">Lock in Founding Rate ($29/mo)</a>
+          <a class="btn btn-ghost" href="#integrate">See n8n &amp; MCP Setup</a>
+        </div>
+        <p class="micro">
+          White-label client screen Â· Passkey (Face ID / Touch ID / Windows Hello) Â· Cryptographic receipt for dispute protection.
+        </p>
+      </div>
+
+      <div class="card" aria-label="Interactive approval demo">
+        <div class="demo-header">
+          <span>approve.acme-automation.example/a/req_8821</span>
+          <span id="demoStatus" class="pill pill-wait">Awaiting human</span>
+        </div>
+        <div style="font-size:0.82rem;color:var(--muted);">
+          <strong>n8n workflow paused</strong> Â· Fictional example data (US)
+        </div>
+        <h3 style="margin:6px 0 4px;font-size:1.12rem;">Approve Stripe Refund â€” $480.00</h3>
+        <dl class="kv">
+          <dt>Requested by</dt><dd>Support Refund Agent (n8n)</dd>
+          <dt>Customer</dt><dd>Jordan Taylor (acct_demo_4019)</dd>
+          <dt>Reason</dt><dd>Duplicate charge on invoice #inv_8821</dd>
+          <dt>Expires in</dt><dd>14m 52s (single-use, payload-bound)</dd>
+        </dl>
+        <div class="demo-actions">
+          <button id="btnApprove" class="btn btn-approve" type="button">Approve with Passkey (Demo)</button>
+          <button id="btnDecline" class="btn btn-decline" type="button">Decline</button>
+          <button id="btnReset" class="btn btn-ghost" type="button" style="display:none;">Reset</button>
+        </div>
+
+        <div id="receiptBox" class="receipt-box">
+          <div id="receiptJson"></div>
+          <div class="verify-bar">
+            <span id="verifyMsg" style="color:#86efac;"></span>
+            <button id="btnTamper" class="btn btn-ghost" type="button" style="padding:5px 10px;font-size:0.76rem;">Tamper amount ($480 â†’ $4,800) &amp; Re-verify</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="why">
+      <h2>Why agencies use Moltbound instead of a raw Slack button</h2>
+      <p class="sub">
+        Internal Slack approvals work for your own team, but they fall apart the moment you deploy automations for paying clients.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Branded client experience</h3>
+          <p>Don't invite external clients into your Slack or send ugly webhook links. Send a clean <code>approve.youragency.com</code> link via Email or Slack that closes $3kâ€“$10k/mo retainers.</p>
+        </div>
+        <div class="card">
+          <h3>2. Cryptographic liability shield</h3>
+          <p>Every approval and decline is signed with Ed25519 over the exact payload hash (amount, recipient, action) and timestamped. If a client disputes an action later, you have verifiable proof.</p>
+        </div>
+        <div class="card">
+          <h3>3. One gate across n8n, Make &amp; MCP</h3>
+          <p>Use the same approval screen, expiry rules, single-use replay protection, and audit log across n8n workflows, Make scenarios, Claude/Cursor MCP servers, and custom agents.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="integrate">
+      <h2>Drop into any workflow in 2 minutes</h2>
+      <p class="sub">Works with n8n's native Wait-for-Webhook pattern or as a zero-code proxy in front of any MCP server.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>n8n / Make / Webhook API</h3>
+          <p>Pause the workflow, send the approval link, and resume automatically with the signed receipt.</p>
+          <pre>POST https://moltbound.dev/v1/approvals
+Authorization: Bearer mb_live_...
+
+{
+  "title": "Stripe Refund â€” $480.00",
+  "approver_email": "ops@client-example.com",
+  "require_passkey": true,
+  "payload": { "charge": "ch_demo_8821", "amount_cents": 48000 },
+  "callback_url": "https://n8n.agency.example/webhook-waiting/123"
+}</pre>
+        </div>
+        <div class="card">
+          <h3>Zero-Code MCP Proxy (Claude / Cursor)</h3>
+          <p>Wrap any existing MCP server (Stripe, GitHub, Postgres) and require passkey sign-off on destructive or paid tools.</p>
+          <pre>{
+  "mcpServers": {
+    "stripe-gated": {
+      "command": "npx",
+      "args": ["-y", "moltbound-gate", "--require-approval", "create_refund,send_payout", "--", "npx", "@stripe/mcp"]
+    }
+  }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2>Simple pricing (Founding Access)</h2>
+      <p class="sub">No per-seat tax. Start free, or lock in the Founding Agency rate while we onboard our first 10 teams.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Free</h3>
+          <div class="price">$0 <span>/ month</span></div>
+          <ul class="ul">
+            <li>50 approvals / month</li>
+            <li>Passkey + Ed25519 signed receipts</li>
+            <li>n8n webhook + MCP proxy</li>
+            <li>Public /verify receipt check</li>
+          </ul>
+          <a class="btn btn-ghost" style="width:100%;" href="mailto:team@moltbound.dev?subject=Moltbound%20Free%20Early%20Access&body=Hi%20Moltbound%20Team%2C%0A%0AI'd%20like%20early%20access%20for%20my%20workflows%20(n8n%20%2F%20Make%20%2F%20MCP).%0A%0AUse%20case%3A%20">Request Free Access</a>
+        </div>
+
+        <div class="card featured" id="founding">
+          <span class="badge" style="margin-bottom:8px;">First 10 Agencies Only</span>
+          <h3>Founding Pro</h3>
+          <div class="price">$29 <span>/ month (locked for life Â· reg. $49)</span></div>
+          <ul class="ul">
+            <li>1,000 approvals / month</li>
+            <li>Slack + Email delivery</li>
+            <li>Your logo on the approval screen</li>
+            <li>1-year signed receipt vault</li>
+            <li>Direct onboarding call with the team</li>
+          </ul>
+          <a class="btn btn-primary" style="width:100%;" href="mailto:team@moltbound.dev?subject=Founding%20Pro%20Spot%20(%2429%2Fmo)&body=Hi%20Moltbound%20Team%2C%0A%0AI'd%20like%20to%20claim%20a%20Founding%20Pro%20(%2429%2Fmo)%20spot.%0A%0AWorkflows%20we%20want%20to%20gate%3A%20%0ATool%20stack%20(n8n%2FMake%2FMCP)%3A%20">Claim Founding Spot ($29/mo)</a>
+        </div>
+
+        <div class="card">
+          <h3>Agency White-Label</h3>
+          <div class="price">$199 <span>/ month</span></div>
+          <ul class="ul">
+            <li>5,000 approvals / month</li>
+            <li>Custom domain (approve.youragency.com)</li>
+            <li>Unlimited client sub-workspaces</li>
+            <li>3-year RFC 3161 timestamped archive</li>
+            <li>Priority support &amp; custom n8n templates</li>
+          </ul>
+          <a class="btn btn-ghost" style="width:100%;" href="mailto:team@moltbound.dev?subject=Agency%20White-Label%20Inquiry&body=Hi%20Moltbound%20Team%2C%0A%0AI'm%20interested%20in%20the%20Agency%20White-Label%20plan.%0A%0ANumber%20of%20clients%3A%20">Talk to Us</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <div>
+        <strong>Moltbound</strong> Â· Built by Moltbound Team Â· Melbourne, VIC, Australia<br />
+        Moltbound provides human approval workflows and cryptographic receipts â€” not a payment processor, escrow, or legal service.
+      </div>
+      <div>
+        <a href="mailto:team@moltbound.dev">team@moltbound.dev</a> Â·
+        <a href="https://x.com/Moltbound">X</a> Â·
+        <a href="https://bsky.app/profile/moltbound.dev">Bluesky</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Live in-browser Ed25519 signing + tamper verification demo (Web Crypto API with SHA-256 fallback)
+    const state = { keyPair: null, receipt: null, signatureHex: null, algo: "Ed25519" };
+    const statusEl = document.getElementById("demoStatus");
+    const boxEl = document.getElementById("receiptBox");
+    const jsonEl = document.getElementById("receiptJson");
+    const verifyEl = document.getElementById("verifyMsg");
+    const btnApprove = document.getElementById("btnApprove");
+    const btnDecline = document.getElementById("btnDecline");
+    const btnReset = document.getElementById("btnReset");
+    const btnTamper = document.getElementById("btnTamper");
+
+    function toHex(buf) {
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    function canonical(obj) {
+      return JSON.stringify(obj, Object.keys(obj).sort());
+    }
+    async function ensureKey() {
+      if (state.keyPair) return;
+      try {
+        state.keyPair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+        state.algo = "Ed25519";
+      } catch {
+        state.keyPair = await crypto.subtle.generateKey(
+          { name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]
+        );
+        state.algo = "ECDSA-P256";
+      }
+    }
+    async function signData(str) {
+      const bytes = new TextEncoder().encode(str);
+      const sig = state.algo === "Ed25519"
+        ? await crypto.subtle.sign("Ed25519", state.keyPair.privateKey, bytes)
+        : await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, state.keyPair.privateKey, bytes);
+      return new Uint8Array(sig);
+    }
+    async function verifyData(str, sigBytes) {
+      const bytes = new TextEncoder().encode(str);
+      return state.algo === "Ed25519"
+        ? await crypto.subtle.verify("Ed25519", state.keyPair.publicKey, sigBytes, bytes)
+        : await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, state.keyPair.publicKey, sigBytes, bytes);
+    }
+    async function decide(decision) {
+      await ensureKey();
+      const payload = {
+        approval_id: "req_8821",
+        action: "stripe.create_refund",
+        amount_usd: "480.00",
+        customer: "Jordan Taylor (acct_demo_4019)",
+        decision,
+        method: decision === "APPROVED" ? "webauthn_passkey_uv" : "human_decline",
+        signed_at: new Date().toISOString()
+      };
+      const canon = canonical(payload);
+      const sigBytes = await signData(canon);
+      state.receipt = payload;
+      state.sigBytes = sigBytes;
+      state.signatureHex = toHex(sigBytes);
+
+      const ok = await verifyData(canon, sigBytes);
+      statusEl.textContent = decision === "APPROVED" ? "Approved Â· Signed" : "Declined Â· Signed";
+      statusEl.className = "pill " + (decision === "APPROVED" ? "pill-ok" : "pill-no");
+      btnApprove.style.display = "none";
+      btnDecline.style.display = "none";
+      btnReset.style.display = "inline-flex";
+      btnTamper.disabled = false;
+      btnTamper.style.display = decision === "APPROVED" ? "inline-flex" : "none";
+
+      jsonEl.textContent = JSON.stringify({ ...payload, alg: state.algo, sig: state.signatureHex.slice(0, 40) + "..." }, null, 2);
+      verifyEl.textContent = ok ? `âœ“ Valid ${state.algo} signature verified in browser` : "âœ– Verification failed";
+      verifyEl.style.color = ok ? "#86efac" : "#fca5a5";
+      boxEl.classList.add("show");
+    }
+
+    btnApprove.addEventListener("click", () => decide("APPROVED"));
+    btnDecline.addEventListener("click", () => decide("DECLINED"));
+    btnTamper.addEventListener("click", async () => {
+      if (!state.receipt) return;
+      const tampered = { ...state.receipt, amount_usd: "4800.00" };
+      const ok = await verifyData(canonical(tampered), state.sigBytes);
+      jsonEl.textContent = JSON.stringify({ ...tampered, alg: state.algo, sig: state.signatureHex.slice(0, 40) + "..." }, null, 2);
+      verifyEl.textContent = ok ? "âœ“ Valid" : "âœ– TAMPER DETECTED â€” signature rejected (amount_usd altered)";
+      verifyEl.style.color = "#fca5a5";
+      btnTamper.disabled = true;
+    });
+    btnReset.addEventListener("click", () => {
+      statusEl.textContent = "Awaiting human";
+      statusEl.className = "pill pill-wait";
+      btnApprove.style.display = "inline-flex";
+      btnDecline.style.display = "inline-flex";
+      btnReset.style.display = "none";
+      boxEl.classList.remove("show");
+    });
+  </script>
+</body>
+</html>
