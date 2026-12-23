@@ -1,0 +1,59 @@
+# Moltbound
+
+> Human-in-the-loop WebAuthn passkey approval and tamper-evident Ed25519 signed receipts for AI agents, n8n, Make, and MCP workflows. Works globally (USD pricing).
+
+## Summary
+Moltbound pauses risky AI agent actions (Stripe refunds, invoice payments, bulk emails, destructive database or repo operations), sends a branded approval link (`approve.youragency.com`) to a human via Email or Slack, verifies the human with a device passkey (Face ID, Touch ID, Windows Hello, or YubiKey), and returns a tamper-evident Ed25519 signed receipt bound to the exact canonical JSON payload hash.
+
+## Interactive Demo
+- Live browser demo (no signup): https://moltbound.dev
+- Demonstrates real Web Crypto signing and tamper rejection when a payload field (e.g., `amount_usd`) is altered after approval.
+
+## Primary Integrations
+1. **n8n / Make / Webhook API (`POST /v1/approvals`)**
+   - Pauses any n8n `Wait for Webhook` or HTTP workflow until the human approves or declines.
+   - Request schema:
+     ```json
+     {
+       "title": "Stripe Refund — $480.00",
+       "approver_email": "ops@client-example.com",
+       "require_passkey": true,
+       "expires_in_seconds": 900,
+       "payload": { "charge": "ch_demo_8821", "amount_cents": 48000 },
+       "callback_url": "https://n8n.agency.example/webhook-waiting/123"
+     }
+     ```
+   - Callback payload includes `approval_id`, `decision` (`APPROVED` | `DECLINED` | `EXPIRED`), canonical payload hash, Ed25519 signature, and public key verification URL.
+
+2. **Zero-Code MCP Proxy (`npx moltbound-gate`)**
+   - Wraps any existing stdio MCP server (Stripe, GitHub, Postgres, Gmail) without modifying upstream server code:
+     ```json
+     {
+       "mcpServers": {
+         "stripe-gated": {
+           "command": "npx",
+           "args": ["-y", "moltbound-gate", "--require-approval", "create_refund,send_payout", "--", "npx", "@stripe/mcp"]
+         }
+       }
+     }
+     ```
+
+## Security Guarantees
+- Single-use approval tokens (replay rejected)
+- Short-lived expiry (default 15 minutes)
+- Exact payload binding (modifying any field invalidates signature before execution)
+- Signed decline records (refusals are recorded and verifiable)
+- Independent Ed25519 receipt verification
+
+## Pricing (Founding Access, USD, Global)
+- **Free:** $0/month — 50 approvals/month, passkey + Ed25519 receipts, n8n webhook + MCP proxy.
+- **Founding Pro (first 10 agencies):** $29/month locked for life (regular $49/month) — 1,000 approvals/month, Slack + Email delivery, agency logo on approval screen, 1-year signed receipt vault.
+- **Agency White-Label:** $199/month — 5,000 approvals/month, custom domain (`approve.youragency.com`), unlimited client sub-workspaces, 3-year RFC 3161 timestamped archive.
+
+## Contact & Onboarding
+- Email: team@moltbound.dev
+- Website: https://moltbound.dev
+- GitHub: https://github.com/moltbound
+- X: https://x.com/Moltbound
+- Bluesky: https://bsky.app/profile/moltbound.dev
+- Note: Moltbound provides approval workflows and cryptographic receipts — not a payment processor, escrow, or legal service.

@@ -3,8 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Moltbound â€” Face ID Approval &amp; Signed Proof for AI Agents and n8n Workflows</title>
+  <title>Moltbound &mdash; Face ID Approval &amp; Signed Proof for AI Agents and n8n Workflows</title>
   <meta name="description" content="Pause any risky AI agent, n8n, Make, or MCP action for a 2-second passkey approval from your client or manager, and get a tamper-evident Ed25519 signed receipt." />
+  <link rel="alternate" type="text/plain" title="LLMs Spec" href="/llms.txt" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Moltbound",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web, macOS, Windows, Linux",
+    "url": "https://moltbound.dev",
+    "description": "Human-in-the-loop WebAuthn passkey approval and Ed25519 signed receipts for AI agents, n8n, Make, and MCP workflows. Works globally.",
+    "offers": [
+      { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Founding Pro", "price": "29", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Agency White-Label", "price": "199", "priceCurrency": "USD" }
+    ]
+  }
+  </script>
   <style>
     :root {
       --bg: #0b0d12;
@@ -199,7 +216,7 @@
     .price span { font-size: 0.92rem; font-weight: 400; color: var(--muted); }
     .ul { list-style: none; padding: 0; margin: 16px 0 22px; }
     .ul li { padding: 5px 0; font-size: 0.92rem; color: #d4def5; }
-    .ul li::before { content: "âœ“ "; color: var(--green); font-weight: 700; }
+    .ul li::before { content: "\2713 "; color: var(--green); font-weight: 700; }
     .featured { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(79,140,255,0.35); }
 
     footer {
@@ -215,7 +232,7 @@
   <header>
     <div class="wrap nav">
       <div class="brand">
-        Moltbound <span class="badge">Early Access Â· Founding Agencies</span>
+        Moltbound <span class="badge">Early Access &middot; Founding Agencies</span>
       </div>
       <nav class="nav-links">
         <a href="#why">Why</a>
@@ -232,7 +249,7 @@
         <span class="badge">For AI Automation Agencies, n8n/Make Builders &amp; MCP Teams</span>
         <h1>Face ID approval &amp; signed proof for every risky AI agent action.</h1>
         <p class="lead">
-          Clients love AI workflows â€” until the agent issues a wrong Stripe refund, pays an invoice, or emails 2,000 leads.
+          Clients love AI workflows &mdash; until the agent issues a wrong Stripe refund, pays an invoice, or emails 2,000 leads.
           Moltbound pauses any n8n, Make, or MCP action, sends your client a branded Face ID approval link, and returns a tamper-evident <strong>Ed25519 signed receipt</strong>.
         </p>
         <div class="cta-row">
@@ -240,7 +257,7 @@
           <a class="btn btn-ghost" href="#integrate">See n8n &amp; MCP Setup</a>
         </div>
         <p class="micro">
-          White-label client screen Â· Passkey (Face ID / Touch ID / Windows Hello) Â· Cryptographic receipt for dispute protection.
+          White-label client screen &middot; Passkey (Face ID / Touch ID / Windows Hello) &middot; Cryptographic receipt for dispute protection.
         </p>
       </div>
 
@@ -250,9 +267,9 @@
           <span id="demoStatus" class="pill pill-wait">Awaiting human</span>
         </div>
         <div style="font-size:0.82rem;color:var(--muted);">
-          <strong>n8n workflow paused</strong> Â· Fictional example data (US)
+          <strong>n8n workflow paused</strong> &middot; Works globally &middot; Fictional example data
         </div>
-        <h3 style="margin:6px 0 4px;font-size:1.12rem;">Approve Stripe Refund â€” $480.00</h3>
+        <h3 style="margin:6px 0 4px;font-size:1.12rem;">Approve Stripe Refund &mdash; $480.00</h3>
         <dl class="kv">
           <dt>Requested by</dt><dd>Support Refund Agent (n8n)</dd>
           <dt>Customer</dt><dd>Jordan Taylor (acct_demo_4019)</dd>
@@ -269,7 +286,7 @@
           <div id="receiptJson"></div>
           <div class="verify-bar">
             <span id="verifyMsg" style="color:#86efac;"></span>
-            <button id="btnTamper" class="btn btn-ghost" type="button" style="padding:5px 10px;font-size:0.76rem;">Tamper amount ($480 â†’ $4,800) &amp; Re-verify</button>
+            <button id="btnTamper" class="btn btn-ghost" type="button" style="padding:5px 10px;font-size:0.76rem;">Tamper amount ($480 &rarr; $4,800) &amp; Re-verify</button>
           </div>
         </div>
       </div>
@@ -283,7 +300,7 @@
       <div class="grid-3">
         <div class="card">
           <h3>1. Branded client experience</h3>
-          <p>Don't invite external clients into your Slack or send ugly webhook links. Send a clean <code>approve.youragency.com</code> link via Email or Slack that closes $3kâ€“$10k/mo retainers.</p>
+          <p>Don't invite external clients into your Slack or send ugly webhook links. Send a clean <code>approve.youragency.com</code> link via Email or Slack that closes $3k&ndash;$10k/mo retainers.</p>
         </div>
         <div class="card">
           <h3>2. Cryptographic liability shield</h3>
@@ -307,7 +324,7 @@
 Authorization: Bearer mb_live_...
 
 {
-  "title": "Stripe Refund â€” $480.00",
+  "title": "Stripe Refund &mdash; $480.00",
   "approver_email": "ops@client-example.com",
   "require_passkey": true,
   "payload": { "charge": "ch_demo_8821", "amount_cents": 48000 },
@@ -348,7 +365,7 @@ Authorization: Bearer mb_live_...
         <div class="card featured" id="founding">
           <span class="badge" style="margin-bottom:8px;">First 10 Agencies Only</span>
           <h3>Founding Pro</h3>
-          <div class="price">$29 <span>/ month (locked for life Â· reg. $49)</span></div>
+          <div class="price">$29 <span>/ month (locked for life &middot; reg. $49)</span></div>
           <ul class="ul">
             <li>1,000 approvals / month</li>
             <li>Slack + Email delivery</li>
@@ -378,12 +395,12 @@ Authorization: Bearer mb_live_...
   <footer>
     <div class="wrap foot-row">
       <div>
-        <strong>Moltbound</strong> Â· Built by Moltbound Team Â· Melbourne, VIC, Australia<br />
-        Moltbound provides human approval workflows and cryptographic receipts â€” not a payment processor, escrow, or legal service.
+        <strong>Moltbound</strong> &middot; Built by Moltbound Team &middot; Melbourne, VIC, Australia<br />
+        Moltbound provides human approval workflows and cryptographic receipts &mdash; not a payment processor, escrow, or legal service.
       </div>
       <div>
-        <a href="mailto:team@moltbound.dev">team@moltbound.dev</a> Â·
-        <a href="https://x.com/Moltbound">X</a> Â·
+        <a href="mailto:team@moltbound.dev">team@moltbound.dev</a> &middot;
+        <a href="https://x.com/Moltbound">X</a> &middot;
         <a href="https://bsky.app/profile/moltbound.dev">Bluesky</a>
       </div>
     </div>
@@ -450,7 +467,7 @@ Authorization: Bearer mb_live_...
       state.signatureHex = toHex(sigBytes);
 
       const ok = await verifyData(canon, sigBytes);
-      statusEl.textContent = decision === "APPROVED" ? "Approved Â· Signed" : "Declined Â· Signed";
+      statusEl.textContent = decision === "APPROVED" ? "Approved &middot; Signed" : "Declined &middot; Signed";
       statusEl.className = "pill " + (decision === "APPROVED" ? "pill-ok" : "pill-no");
       btnApprove.style.display = "none";
       btnDecline.style.display = "none";
@@ -459,7 +476,7 @@ Authorization: Bearer mb_live_...
       btnTamper.style.display = decision === "APPROVED" ? "inline-flex" : "none";
 
       jsonEl.textContent = JSON.stringify({ ...payload, alg: state.algo, sig: state.signatureHex.slice(0, 40) + "..." }, null, 2);
-      verifyEl.textContent = ok ? `âœ“ Valid ${state.algo} signature verified in browser` : "âœ– Verification failed";
+      verifyEl.textContent = ok ? `\u2713 Valid ${state.algo} signature verified in browser` : "\u2716 Verification failed";
       verifyEl.style.color = ok ? "#86efac" : "#fca5a5";
       boxEl.classList.add("show");
     }
@@ -471,7 +488,7 @@ Authorization: Bearer mb_live_...
       const tampered = { ...state.receipt, amount_usd: "4800.00" };
       const ok = await verifyData(canonical(tampered), state.sigBytes);
       jsonEl.textContent = JSON.stringify({ ...tampered, alg: state.algo, sig: state.signatureHex.slice(0, 40) + "..." }, null, 2);
-      verifyEl.textContent = ok ? "âœ“ Valid" : "âœ– TAMPER DETECTED â€” signature rejected (amount_usd altered)";
+      verifyEl.textContent = ok ? "\u2713 Valid" : "\u2716 TAMPER DETECTED &mdash; signature rejected (amount_usd altered)";
       verifyEl.style.color = "#fca5a5";
       btnTamper.disabled = true;
     });
